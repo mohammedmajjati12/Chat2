@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Mistral Chat</title>
+</head>
+<body>
+  <h1>Mistral Chat</h1>
+
+  <div id="chat"></div>
+
+  <input id="input" placeholder=" " />
+  <button onclick="sendMessage()">Send</button>
+
+  <script>
+    let messages = [];
+
+    async function sendMessage() {
+      const input = document.getElementById("input");
+      const chat = document.getElementById("chat");
+
+      const userMsg = input.value;
+      input.value = "";
+
+      messages.push({ role: "user", content: userMsg });
+      chat.innerHTML += "<p><b>user:</b> " + userMsg + "</p>";
+
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ messages })
+      });
+
+      const data = await res.json();
+
+      messages.push({ role: "assistant", content: data.reply });
+      chat.innerHTML += "<p><b>assistant:</b> " + data.reply + "</p>";
+    }
+  </script>
+</body>
+</html>
